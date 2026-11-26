@@ -11,12 +11,14 @@ var frontendOrigins = builder.Configuration["FRONTEND_ORIGINS"]?
 
 // Register controllers
 builder.Services.AddControllers();
+var frontendOrigin = builder.Configuration["FRONTEND_ORIGIN"]
+    ?? "http://localhost:5173";
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
-        policy
-            .WithOrigins(frontendOrigins)
+        policy.WithOrigins(frontendOrigin)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
