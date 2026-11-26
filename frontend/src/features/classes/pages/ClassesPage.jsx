@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FaPlus, FaGraduationCap, FaSyncAlt } from "react-icons/fa";
 
 import { useLanguage } from "../../../app/LanguageContext";
+import { useLiveQuery } from "@neon/realtime-react";
 import { createClass, getClasses } from "../services/classService";
 
 import ClassCard from "../components/ClassCard";
@@ -17,6 +18,7 @@ export default function ClassesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [sealedClassesQuery, setSealedClassesQuery] = useState(null);
 
   const loadClasses = useCallback(async () => {
     try {
@@ -33,6 +35,22 @@ export default function ClassesPage() {
   useEffect(() => {
     loadClasses();
   }, [loadClasses]);
+
+  useEffect(() => {
+    if (!import.meta.env.VITE_NEON_REALTIME_URL) return;
+
+    fetch("/api/classes/live")
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not seal live class query.");
+        return response.json();
+      })
+      .then(setSealedClassesQuery)
+      .catch(() => setSealedClassesQuery(null));
+  }, []);
+
+  const updateClasses = useCallback((liveClasses) => {
+    setClasses([...liveClasses]);
+  }, []);
 
   const handleCreateClass = async (data) => {
     try {
@@ -202,8 +220,30 @@ export default function ClassesPage() {
         onCreate={handleCreateClass}
         submitting={submitting}
       />
+
+      {sealedClassesQuery && (
+        <LiveClassesSync
+          sealedQuery={sealedClassesQuery}
+          onClasses={updateClasses}
+        />
+      )}
     </div>
   );
+}
+
+function LiveClassesSync({ sealedQuery, onClasses }) {
+  const refreshQuery = useCallback(async () => {
+    const response = await fetch("/api/classes/live");
+    if (!response.ok) throw new Error("Could not refresh live class query.");
+    return response.json();
+  }, []);
+  const { data } = useLiveQuery(sealedQuery, { refreshQuery });
+
+  useEffect(() => {
+    if (data) onClasses(data);
+  }, [data, onClasses]);
+
+  return null;
 }
 
 function SummaryCard({ title, value, description }) {

@@ -10,7 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@neon/realtime": "^0.2.2",
+    "@neon/realtime-react": "^0.2.0",
     "@tailwindcss/vite": "^4.3.5",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.91.0",

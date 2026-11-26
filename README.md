@@ -154,9 +154,18 @@ There is no separate login or registration system.
 | Variable | Default | Description |
 |---|---|---|
 | `HOLD_DURATION_SECONDS` | `600` | Duration of a temporary admission hold |
-| `ConnectionStrings__DefaultConnection` | Configured in Docker Compose | PostgreSQL connection string |
+| `ConnectionStrings__DefaultConnection` | Configured in Docker Compose | PostgreSQL connection string fallback |
+| `DATABASE_URL` | Unset | Neon pooled URL for application requests |
+| `DATABASE_URL_UNPOOLED` | Unset | Neon direct URL used to apply EF Core migrations |
+| `FRONTEND_ORIGINS` | `http://localhost:5173` | Comma-separated browser origins allowed by the API |
 | `ASPNETCORE_URLS` | `http://+:8080` | Backend listening address |
 | `VITE_API_BASE_URL` | `http://localhost:8080` | Frontend API base URL |
+| `VITE_NEON_REALTIME_URL` | Unset | Public Neon Realtime WebSocket URL used by the browser |
+| `NEON_REALTIME_SECRET` | Unset | Server-only key used to seal Realtime queries |
+
+Neon project configuration is in `neon.ts`. The frontend's Vercel Function seals the public class-availability query; the React page subscribes to it so seat counts update as admissions change. Keep `NEON_REALTIME_SECRET` in server environment settings and never expose it through a `VITE_` variable. Local Neon values are stored in ignored `.env.local` files.
+
+For Vercel deployments, set the project root to `frontend` and configure `DATABASE_URL`, `NEON_REALTIME_SECRET`, and `VITE_NEON_REALTIME_URL` in the Vercel project environment. Set `VITE_API_BASE_URL` to the public URL of the ASP.NET API. Configure `DATABASE_URL` and `DATABASE_URL_UNPOOLED` on the ASP.NET API host, plus `FRONTEND_ORIGINS` with the deployed frontend origin.
 
 ## Language Support
 
